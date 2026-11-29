@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000";
+const API_URL = "https://learnsphere-backend-c4ud.onrender.com";
 const { createApp } = Vue;
 
 // Images and icons used by the lesson cards.
