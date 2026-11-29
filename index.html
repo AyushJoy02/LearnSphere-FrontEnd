@@ -1,0 +1,1047 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+
+ <meta charset="utf-8"/>
+
+ <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+
+ <meta content="#6547f5" name="theme-color"/>
+
+ <title>
+
+  LearnSphere | Learn more. Achieve more.
+
+ </title>
+
+ <link href="https://fonts.googleapis.com" rel="preconnect"/>
+
+ <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+ <link href="style.css" rel="stylesheet"/>
+
+</head>
+
+<body>
+
+ <div id="app">
+
+  <header class="topbar">
+
+   <a @click.prevent="goLessons" class="brand" href="#">
+
+    <span class="brand-mark">
+
+     🎓
+
+    </span>
+
+    <span>
+
+     <strong>
+
+      LearnSphere
+
+     </strong>
+
+     <small>
+
+      Learn more. Achieve more.
+
+     </small>
+
+    </span>
+
+   </a>
+
+   <nav aria-label="Main navigation" class="main-nav">
+
+    <button :class="{active: page === 'lessons'}" @click="goLessons">
+
+     Lessons
+
+    </button>
+
+    <button :class="{active: page === 'teachers'}" @click="page = 'teachers'">
+
+     Teachers
+
+    </button>
+
+    <button
+
+        class="cart-nav"
+
+        :class="{ active: page === 'cart' || page === 'checkout' }"
+
+        :disabled="cart.length === 0"
+
+        @click="toggleCart"
+
+     >
+
+     Cart
+
+     <span class="cart-count">
+
+      {{ cart.length }}
+
+     </span>
+
+    </button>
+
+    <button :class="{active: page === 'checkout'}" @click="goCheckout">
+
+     Checkout
+
+    </button>
+
+   </nav>
+
+   <div class="demo-label" aria-hidden="true" style="visibility: hidden; width: 125px; height: 34px;"></div>
+
+  </header>
+
+  <section class="hero">
+
+   <div class="hero-photo">
+
+   </div>
+
+   <div class="hero-shade">
+
+   </div>
+
+   <div class="hero-inner">
+
+    <div class="hero-copy">
+
+     <span class="eyebrow light">
+
+      LEARNING BEYOND THE CLASSROOM
+
+     </span>
+
+     <h1>
+
+      Quality After-School
+
+      <br/>
+
+      Lessons for a Brighter Future
+
+     </h1>
+
+   </div>
+
+  </section>
+
+  <main class="page-shell">
+
+   <div :class="noticeType" class="notice" role="status" v-if="notice">
+
+    {{ notice }}
+
+   </div>
+
+   <div class="dashboard-layout" v-if="page === 'lessons'">
+
+    <section class="main-column">
+
+     <div class="filter-panel">
+
+      <div class="search-line">
+
+       <label class="search-box">
+
+        <span>
+
+         ⌕
+
+        </span>
+
+        <input placeholder="Search by subject, location, price, schedule or teacher..." v-model.trim="searchText"/>
+
+       </label>
+
+       <button @click="resetFilters" class="reset-button">
+
+        ⟳
+
+        <span>
+
+         Reset
+
+        </span>
+
+       </button>
+
+      </div>
+
+      <div class="filter-grid">
+
+       <label class="field">
+
+        <small>
+
+         Location
+
+        </small>
+
+        <select v-model="locationFilter">
+
+         <option value="all">
+
+          All locations
+
+         </option>
+
+         <option :key="location" :value="location" v-for="location in locations">
+
+          {{ location }}
+
+         </option>
+
+        </select>
+
+       </label>
+
+       <label class="field">
+
+        <small>
+
+         Teacher
+
+        </small>
+
+        <select v-model="teacherFilter">
+
+         <option value="all">
+
+          All teachers
+
+         </option>
+
+         <option :key="teacher.id" :value="teacher.id" v-for="teacher in teachers">
+
+          {{ teacher.firstName }} {{ teacher.lastName }}
+
+         </option>
+
+        </select>
+
+       </label>
+
+       <label class="field">
+
+        <small>
+
+         Sort by
+
+        </small>
+
+        <select v-model="sortAttribute">
+
+         <option value="subject">
+
+          Subject
+
+         </option>
+
+         <option value="location">
+
+          Location
+
+         </option>
+
+         <option value="price">
+
+          Price
+
+         </option>
+
+         <option value="spaces">
+
+          Available spaces
+
+         </option>
+
+        </select>
+
+       </label>
+
+       <label class="field">
+
+        <small>
+
+         Order
+
+        </small>
+
+        <select v-model="sortOrder">
+
+         <option value="ascending">
+
+          Ascending
+
+         </option>
+
+         <option value="descending">
+
+          Descending
+
+         </option>
+
+        </select>
+
+       </label>
+
+      </div>
+
+     </div>
+
+     <section class="lessons-panel">
+
+      <div class="section-title">
+
+       <h2>
+
+        Available Lessons
+
+       </h2>
+
+       <span class="count-pill">
+
+        {{ sortedLessons.length }} lessons
+
+       </span>
+
+      </div>
+
+      <div class="lesson-grid" v-if="sortedLessons.length">
+
+       <article :key="lesson.id" class="lesson-card" v-for="lesson in sortedLessons">
+
+        <img :alt="lesson.subject + ' lesson'" :src="lesson.image" class="lesson-image" loading="lazy"/>
+
+        <div class="lesson-body">
+
+         <div class="lesson-name">
+
+          <span :class="'subject-' + lesson.id" class="subject-icon">
+
+           {{ lesson.icon }}
+
+          </span>
+
+          <h3>
+
+           {{ lesson.subject }}
+
+          </h3>
+
+         </div>
+
+         <p class="meta">
+
+          📍
+
+          <span>
+
+           {{ lesson.location }}
+
+          </span>
+
+         </p>
+
+         <p class="meta">
+
+          🕰️
+
+          <span>
+
+           {{ lesson.schedule }}
+
+          </span>
+
+         </p>
+
+         <p class="meta">
+
+          👤
+
+          <span>
+
+           {{ teacherNames(lesson).join(', ') || 'Teacher to be confirmed' }}
+
+          </span>
+
+         </p>
+
+         <div class="price-block">
+
+          <strong>
+
+           Rs {{ lesson.price }}
+
+          </strong>
+
+          <small :class="{sold: lesson.spaces &lt;= 1}">
+
+           {{ lesson.spaces }} spaces left
+
+          </small>
+
+         </div>
+
+         <button :disabled="lesson.spaces &lt;= 0" @click="addToCart(lesson)" class="primary add-button">
+
+          {{ lesson.spaces &gt; 0 ? 'Add to Cart' : 'Fully booked' }}
+
+         </button>
+
+        </div>
+
+       </article>
+
+      </div>
+
+      <div class="empty-state" v-else="">
+
+       No lessons match your search or filters. Try changing them.
+
+      </div>
+
+     </section>
+
+    </section>
+
+    <aside class="sidebar">
+
+     <section class="side-panel cart-panel">
+
+      <div class="side-heading">
+
+       <h2>
+
+        <span class="side-icon">
+
+         🛒
+
+        </span>
+
+        Your Cart
+
+       </h2>
+
+       <span class="count-pill">
+
+        {{ cart.length }} items
+
+       </span>
+
+      </div>
+
+      <div v-if="cartItems.length">
+
+       <div :key="item.id" class="mini-cart-row" v-for="item in cartItems">
+
+        <img :alt="item.subject" :src="lessonById(item.id).image"/>
+
+        <div class="mini-cart-info">
+
+         <b>
+
+          {{ item.subject }}
+
+         </b>
+
+         <strong>
+
+          Rs {{ item.price }}
+
+         </strong>
+
+        </div>
+
+        <div class="mini-quantity">
+
+         <button @click="removeOne(item.id)" aria-label="Remove one">
+
+          −
+
+         </button>
+
+         <b>
+
+          {{ item.quantity }}
+
+         </b>
+
+         <button :disabled="availableSpaces(item.id) &lt;= 0" @click="addAnother(item.id)" aria-label="Add one">
+
+          +
+
+         </button>
+
+        </div>
+
+        <button @click="removeAll(item.id)" aria-label="Remove all" class="remove-button">
+
+         ❌
+
+        </button>
+
+       </div>
+
+       <div class="cart-total">
+
+        <b>
+
+         Total
+
+        </b>
+
+        <strong>
+
+         Rs {{ cartTotal }}
+
+        </strong>
+
+       </div>
+
+       <button @click="goCheckout" class="primary full-button">
+
+        View Cart / Checkout
+
+       </button>
+
+      </div>
+
+      <div class="cart-empty" v-else="">
+
+       Your cart is empty. Add a lesson to get started.
+
+      </div>
+
+     </section>
+
+     <section class="side-panel teachers-panel">
+
+      <div class="side-heading">
+
+       <h2>
+
+        <span class="side-icon blue-icon">
+
+         👥
+
+        </span>
+
+        Meet Our Teachers
+
+       </h2>
+
+       <button @click="page = 'teachers'" class="view-all">
+
+        View All
+
+       </button>
+
+      </div>
+
+      <button :key="teacher.id" @click="viewTeacherLessons(teacher.id)" class="teacher-mini" v-for="teacher in teachers">
+
+       <img :alt="teacher.firstName + ' ' + teacher.lastName" :src="teacher.image"/>
+
+       <span>
+
+        <b>
+
+         {{ teacher.firstName }} {{ teacher.lastName }}
+
+        </b>
+
+        <small>
+
+         {{ teacherSubjects(teacher.id) || 'Coming soon' }}
+
+        </small>
+
+       </span>
+
+      </button>
+
+     </section>
+
+    </aside>
+
+   </div>
+
+   <section class="content-panel" v-else-if="page === 'teachers'">
+
+    <div class="section-title">
+
+     <div>
+
+      <span class="eyebrow">
+
+       OUR TEACHING TEAM
+
+      </span>
+
+      <h2>
+
+       Meet Our Teachers
+
+      </h2>
+
+     </div>
+
+     <button @click="goLessons" class="secondary">
+
+      Back to Lessons
+
+     </button>
+
+    </div>
+
+    <div class="teacher-grid">
+
+     <article :key="teacher.id" class="teacher-card" v-for="teacher in teachers">
+
+      <img :alt="teacher.firstName + ' ' + teacher.lastName" :src="teacher.image"/>
+
+      <h3>
+
+       {{ teacher.firstName }} {{ teacher.lastName }}
+
+      </h3>
+
+      <p>
+
+       {{ teacherSubjects(teacher.id) || 'New lessons coming soon' }}
+
+      </p>
+
+      <button @click="viewTeacherLessons(teacher.id)" class="primary">
+
+       View lessons
+
+      </button>
+
+     </article>
+
+    </div>
+
+   </section>
+
+   <section class="content-panel" v-else-if="page === 'cart' || page === 'checkout'">
+
+    <div class="section-title">
+
+     <div>
+
+      <span class="eyebrow">
+
+       ALMOST READY
+
+      </span>
+
+      <h2>
+
+       {{ page === 'cart' ? 'Your Shopping Cart' : 'Checkout' }}
+
+      </h2>
+
+     </div>
+
+     <button @click="goLessons" class="secondary">
+
+      Continue exploring
+
+     </button>
+
+    </div>
+
+    <div class="checkout-layout">
+
+     <section class="checkout-box">
+
+      <h3>
+
+       Selected lessons
+
+      </h3>
+
+      <p class="muted" v-if="cartItems.length === 0">
+
+       Your cart is empty. Explore lessons to add a space.
+
+      </p>
+
+      <div :key="item.id" class="checkout-item" v-for="item in cartItems">
+
+       <img :alt="item.subject" :src="lessonById(item.id).image"/>
+
+       <div class="checkout-item-info">
+
+        <b>
+
+         {{ item.subject }}
+
+        </b>
+
+        <small>
+
+         {{ item.location }} · Rs {{ item.price }} per space
+
+        </small>
+
+        <div class="quantity-controls">
+
+         <button @click="removeOne(item.id)">
+
+          −
+
+         </button>
+
+         <b>
+
+          {{ item.quantity }}
+
+         </b>
+
+         <button :disabled="availableSpaces(item.id) &lt;= 0" @click="addAnother(item.id)">
+
+          +
+
+         </button>
+
+         <small>
+
+          {{ availableSpaces(item.id) }} more available
+
+         </small>
+
+        </div>
+
+       </div>
+
+       <strong>
+
+        Rs {{ item.price * item.quantity }}
+
+       </strong>
+
+       <button @click="removeAll(item.id)" class="remove-text">
+
+        Remove
+
+       </button>
+
+      </div>
+
+     </section>
+
+     <aside class="checkout-box order-box">
+
+      <h3>
+
+       Order summary
+
+      </h3>
+
+      <div class="summary-line">
+
+       <span>
+
+        Selected spaces
+
+       </span>
+
+       <b>
+
+        {{ cart.length }}
+
+       </b>
+
+      </div>
+
+      <div class="summary-line">
+
+       <span>
+
+        Different lessons
+
+       </span>
+
+       <b>
+
+        {{ cartItems.length }}
+
+       </b>
+
+      </div>
+
+      <div class="summary-line total-line">
+
+       <b>
+
+        Total
+
+       </b>
+
+       <strong>
+
+        Rs {{ cartTotal }}
+
+       </strong>
+
+      </div>
+
+      <form @submit.prevent="submitOrder" class="checkout-form" novalidate="">
+
+       <h3>
+
+        Checkout details
+
+       </h3>
+
+       <label class="field">
+
+        <small>
+
+         Student / Parent name
+
+        </small>
+
+        <input @input="checkoutMessage = ''" autocomplete="name" placeholder="Enter your name" v-model.trim="customerName"/>
+
+       </label>
+
+       <label class="field">
+
+        <small>
+
+         Phone number
+
+        </small>
+
+        <input @input="checkoutMessage = ''" autocomplete="tel" inputmode="numeric" placeholder="Enter phone number" v-model.trim="customerPhone"/>
+
+       </label>
+
+       <p class="notice error" v-if="checkoutMessage">
+
+        {{ checkoutMessage }}
+
+       </p>
+
+       <button :disabled="!checkoutValid || submitting" class="primary full-button" type="submit">
+
+        {{ submitting ? 'Submitting…' : 'Confirm Order' }}
+
+       </button>
+
+      </form>
+
+     </aside>
+
+    </div>
+
+   </section>
+
+   <section class="content-panel confirmation" v-else-if="page === 'confirmation'">
+
+    <div class="confirmation-icon">
+
+     ✓
+
+    </div>
+
+    <h2>
+
+     Order submitted!
+
+    </h2>
+
+    <p>
+
+     {{ confirmationMessage }}
+
+    </p>
+
+    <p class="muted">
+
+     Order total: Rs {{ lastOrderTotal }}
+
+    </p>
+
+    <button @click="goLessons" class="primary">
+
+     Back to lessons
+
+    </button>
+
+   </section>
+
+   <section class="feature-strip" v-if="page === 'lessons'">
+
+    <article class="feature feature-purple">
+
+     <span>
+
+      🎓
+
+     </span>
+
+     <div>
+
+      <b>
+
+       Learn with Experts
+
+      </b>
+
+      <p>
+
+       Our teachers have experience and a passion for helping students succeed.
+
+      </p>
+
+     </div>
+
+    </article>
+
+    <article class="feature feature-green">
+
+     <span>
+
+      👥
+
+     </span>
+
+     <div>
+
+      <b>
+
+       Personalised Lessons
+
+      </b>
+
+      <p>
+
+       Get personalised attention for better learning outcomes.
+
+      </p>
+
+     </div>
+
+    </article>
+
+    <article class="feature feature-gold">
+
+     <span>
+
+      📈
+
+     </span>
+
+     <div>
+
+      <b>
+
+       Build a Brighter Future
+
+      </b>
+
+      <p>
+
+       Develop your skills and confidence with high-quality after-school lessons.
+
+      </p>
+
+     </div>
+
+    </article>
+
+   </section>
+
+  </main>
+
+  <footer class="footer">
+
+   <a @click.prevent="goLessons" class="brand footer-brand" href="#">
+
+    <span class="brand-mark">
+
+     🎓
+
+    </span>
+
+    <span>
+
+     <strong>
+
+      LearnSphere
+
+     </strong>
+
+     <small>
+
+      Learn more. Achieve more.
+
+     </small>
+
+    </span>
+
+   </a>
+
+   <nav>
+
+    <button @click="goLessons">
+
+     Lessons
+
+    </button>
+
+    <button @click="page='teachers'">
+
+     Teachers
+
+    </button>
+
+    <button @click="toggleCart" :disabled="cart.length === 0">
+     Cart
+    </button>
+
+    <button @click="goCheckout">
+     Checkout
+    </button>
+
+   </nav>
+
+   <small>
+
+   </small>
+
+  </footer>
+
+ </div>
+
+ <script src="https://unpkg.com/vue@3/dist/vue.global.js">
+
+ </script>
+
+ <script src="app.js">
+
+ </script>
+
+</body>
+
+</html>
